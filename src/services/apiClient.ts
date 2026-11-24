@@ -1,7 +1,8 @@
-import { apiBaseUrl } from './config';
+import { apiBaseUrl, apiOrigin } from './config';
 import { tokenStorage } from './tokenStorage';
 
-const TIMEOUT_MS = 15000;
+// Servidores gratuitos "dormem" e levam cerca de 1 minuto para acordar na primeira chamada.
+const TIMEOUT_MS = 70000;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -83,4 +84,9 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, auth =
     throw new ApiError(message, response.status, code);
   }
   return payload as T;
+}
+
+/** Acorda o servidor (e o banco) em segundo plano assim que o app abre. Falhas são ignoradas. */
+export function wakeServer(): void {
+  fetch(`${apiOrigin}/actuator/health`).catch(() => undefined);
 }

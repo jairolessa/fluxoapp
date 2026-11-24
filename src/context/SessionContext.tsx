@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { setUnauthorizedHandler } from '../services/apiClient';
+import { setUnauthorizedHandler, wakeServer } from '../services/apiClient';
 import { authStore, User } from '../services/authStore';
 import { budgetStore } from '../services/budgetStore';
 import { noticeStore } from '../services/noticeStore';
@@ -21,6 +21,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    wakeServer();
     let active = true;
     (async () => {
       const restored = await authStore.getCurrentUser().catch(() => null);
