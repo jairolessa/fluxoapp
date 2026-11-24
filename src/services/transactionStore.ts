@@ -1,4 +1,4 @@
-import { NewTransactionInput, Transaction, TransactionLocation, TransactionType } from '../domain/finance';
+import { NewTransactionInput, Transaction, TransactionType } from '../domain/finance';
 import { ApiError, apiRequest } from './apiClient';
 import { readJson, writeJson } from './storage';
 
@@ -16,10 +16,11 @@ type ApiTransaction = {
   description: string;
   amountInCents: number;
   occurredAt: string;
+  location: { latitude: number; longitude: number; label: string | null } | null;
 };
 
-/** O servidor ainda não guarda foto de comprovante nem localização; ficam só neste aparelho. */
-type LocalExtras = { receiptUri?: string; location?: TransactionLocation };
+/** O servidor ainda não guarda a foto do comprovante; ela fica só neste aparelho. */
+type LocalExtras = { receiptUri?: string };
 type ExtrasById = Record<string, LocalExtras>;
 
 const EMPTY_STATE: TransactionState = { userId: null, ready: false, items: [], loadError: false };
@@ -43,6 +44,9 @@ const fromApi = (item: ApiTransaction, extras: LocalExtras | undefined): Transac
   description: item.description,
   amountInCents: item.amountInCents,
   occurredAt: Date.parse(item.occurredAt),
+  ...(item.location
+    ? { location: { latitude: item.location.latitude, longitude: item.location.longitude, label: item.location.label ?? undefined } }
+    : {}),
   ...extras,
 });
 
@@ -94,13 +98,13 @@ export const transactionStore = {
         description: input.description,
         amountInCents: input.amountInCents,
         occurredAt: new Date(input.occurredAt).toISOString(),
+        location: input.location ?? null,
       },
     });
     const extras: LocalExtras = {};
     if (input.receiptUri) extras.receiptUri = input.receiptUri;
-    if (input.location) extras.location = input.location;
     const created = fromApi(remote, extras);
-    if (extras.receiptUri || extras.location) {
+    if (extras.receiptUri) {
       await updateExtras(userId, (all) => {
         all[created.id] = extras;
       });

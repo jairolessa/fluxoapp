@@ -59,6 +59,18 @@ export const authStore = {
     }
   },
 
+  async requestPasswordReset(email: string): Promise<void> {
+    await apiRequest<void>('/auth/forgot-password', { method: 'POST', body: { email: email.trim() }, auth: false });
+  },
+
+  async resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+    await apiRequest<void>('/auth/reset-password', {
+      method: 'POST',
+      body: { email: email.trim(), code: code.trim(), newPassword },
+      auth: false,
+    });
+  },
+
   async setPreferredName(preferredName: string): Promise<User> {
     return toUser(await apiRequest<ApiUser>('/users/me/preferred-name', { method: 'PATCH', body: { preferredName } }));
   },
