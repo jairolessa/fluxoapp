@@ -48,7 +48,9 @@
         {
           "locationWhenInUsePermission": "O Fluxo usa sua localização para registrar onde cada movimentação aconteceu."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-secure-store"
     ]
   }
 }
