@@ -1,6 +1,8 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { setUnauthorizedHandler } from '../services/apiClient';
 import { authStore, User } from '../services/authStore';
 import { budgetStore } from '../services/budgetStore';
+import { noticeStore } from '../services/noticeStore';
 import { transactionStore } from '../services/transactionStore';
 
 type SessionValue = {
@@ -21,8 +23,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const userId = await authStore.readSession();
-      const restored = userId ? await authStore.getUser(userId) : null;
+      const restored = await authStore.getCurrentUser().catch(() => null);
       if (!active) return;
       setUser(restored);
       setLoading(false);
@@ -30,6 +31,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      void authStore.clearSession();
+      setUser(null);
+      noticeStore.show('Sua sessão expirou. Entre novamente.', 'info');
+    });
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   const userId = user?.id ?? null;
@@ -45,14 +55,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const signedIn = await authStore.login(email, password);
-    await authStore.saveSession(signedIn.id);
     setUser(signedIn);
     return signedIn;
   }, []);
 
   const register = useCallback(async (fullName: string, email: string, password: string) => {
     const created = await authStore.register(fullName, email, password);
-    await authStore.saveSession(created.id);
     setUser(created);
     return created;
   }, []);
@@ -65,8 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const updatePreferredName = useCallback(
     async (preferredName: string) => {
       if (!user) return;
-      const updated = await authStore.setPreferredName(user.id, preferredName);
-      if (updated) setUser(updated);
+      setUser(await authStore.setPreferredName(preferredName));
     },
     [user],
   );
