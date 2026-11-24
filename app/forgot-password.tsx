@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import ForgotPasswordScreen from '../src/screens/forgot-password/ForgotPasswordScreen';
-import { authStore } from '../src/services/authStore';
 
 export default function ForgotPasswordRoute() {
   const router = useRouter();
@@ -10,7 +9,9 @@ export default function ForgotPasswordRoute() {
     <ForgotPasswordScreen
       onBack={() => (router.canGoBack() ? router.back() : goToLogin())}
       onDone={goToLogin}
-      onSubmit={(email, newPassword) => authStore.resetPassword(email, newPassword)}
+      onSubmit={async () => {
+        throw new Error('A redefinição de senha por e-mail ainda não está disponível.');
+      }}
     />
   );
 }
