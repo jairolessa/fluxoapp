@@ -1,5 +1,5 @@
 import { BudgetLimits } from '../domain/finance';
-import { readJson, writeJson } from './storage';
+import { apiRequest } from './apiClient';
 
 export type BudgetState = {
   userId: string | null;
@@ -8,9 +8,9 @@ export type BudgetState = {
   limits: BudgetLimits | null;
 };
 
-const EMPTY_STATE: BudgetState = { userId: null, ready: false, limits: null };
+type BudgetPayload = { limits: Record<string, number> | null };
 
-const storageKey = (userId: string) => `fluxo:budget:${userId}`;
+const EMPTY_STATE: BudgetState = { userId: null, ready: false, limits: null };
 
 let state: BudgetState = EMPTY_STATE;
 const listeners = new Set<() => void>();
@@ -34,9 +34,14 @@ export const budgetStore = {
 
   async load(userId: string): Promise<void> {
     setState({ userId, ready: false, limits: null });
-    const stored = await readJson<BudgetLimits>(storageKey(userId));
+    let limits: BudgetLimits | null = null;
+    try {
+      limits = (await apiRequest<BudgetPayload>('/budget')).limits;
+    } catch {
+      // Sem conexão: mostra o orçamento padrão em vez de travar a tela.
+    }
     if (state.userId !== userId) return; // the session changed while loading
-    setState({ userId, ready: true, limits: stored });
+    setState({ userId, ready: true, limits });
   },
 
   unload(): void {
@@ -45,7 +50,7 @@ export const budgetStore = {
 
   async save(limits: BudgetLimits): Promise<void> {
     if (!state.userId) throw new Error('Sessão encerrada.');
-    await writeJson(storageKey(state.userId), limits);
-    setState({ ...state, limits });
+    const saved = await apiRequest<BudgetPayload>('/budget', { method: 'PUT', body: { limits } });
+    setState({ ...state, limits: saved.limits });
   },
 };

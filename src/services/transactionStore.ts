@@ -1,18 +1,30 @@
-import { NewTransactionInput, Transaction } from '../domain/finance';
-import { createInitialTransactions } from '../domain/seed';
+import { NewTransactionInput, Transaction, TransactionLocation, TransactionType } from '../domain/finance';
+import { ApiError, apiRequest } from './apiClient';
 import { readJson, writeJson } from './storage';
 
 export type TransactionState = {
   userId: string | null;
   ready: boolean;
   items: Transaction[];
+  loadError: boolean;
 };
 
-const EMPTY_STATE: TransactionState = { userId: null, ready: false, items: [] };
-// New accounts start with an imported-looking history so every screen has content to show.
-const SEED_NEW_ACCOUNTS = true;
+type ApiTransaction = {
+  id: string;
+  type: TransactionType;
+  category: string;
+  description: string;
+  amountInCents: number;
+  occurredAt: string;
+};
 
-const storageKey = (userId: string) => `fluxo:transactions:${userId}`;
+/** O servidor ainda não guarda foto de comprovante nem localização; ficam só neste aparelho. */
+type LocalExtras = { receiptUri?: string; location?: TransactionLocation };
+type ExtrasById = Record<string, LocalExtras>;
+
+const EMPTY_STATE: TransactionState = { userId: null, ready: false, items: [], loadError: false };
+
+const extrasKey = (userId: string) => `fluxo:transaction-extras:${userId}`;
 
 let state: TransactionState = EMPTY_STATE;
 const listeners = new Set<() => void>();
@@ -22,12 +34,23 @@ function setState(next: TransactionState) {
   listeners.forEach((listener) => listener());
 }
 
-async function persist() {
-  if (!state.userId) return;
-  await writeJson(storageKey(state.userId), state.items);
-}
-
 const byNewest = (a: Transaction, b: Transaction) => b.occurredAt - a.occurredAt;
+
+const fromApi = (item: ApiTransaction, extras: LocalExtras | undefined): Transaction => ({
+  id: item.id,
+  type: item.type,
+  category: item.category,
+  description: item.description,
+  amountInCents: item.amountInCents,
+  occurredAt: Date.parse(item.occurredAt),
+  ...extras,
+});
+
+async function updateExtras(userId: string, change: (extras: ExtrasById) => void): Promise<void> {
+  const extras = (await readJson<ExtrasById>(extrasKey(userId))) ?? {};
+  change(extras);
+  await writeJson(extrasKey(userId), extras);
+}
 
 export const transactionStore = {
   subscribe(listener: () => void): () => void {
@@ -42,12 +65,18 @@ export const transactionStore = {
   },
 
   async load(userId: string): Promise<void> {
-    setState({ userId, ready: false, items: [] });
-    const stored = await readJson<Transaction[]>(storageKey(userId));
-    const items = stored ?? (SEED_NEW_ACCOUNTS ? createInitialTransactions(Date.now()) : []);
-    if (state.userId !== userId) return; // the session changed while loading
-    setState({ userId, ready: true, items });
-    if (!stored) await persist();
+    setState({ userId, ready: false, items: [], loadError: false });
+    try {
+      const [remote, extras] = await Promise.all([
+        apiRequest<ApiTransaction[]>('/transactions'),
+        readJson<ExtrasById>(extrasKey(userId)),
+      ]);
+      if (state.userId !== userId) return; // the session changed while loading
+      setState({ userId, ready: true, items: remote.map((item) => fromApi(item, extras?.[item.id])).sort(byNewest), loadError: false });
+    } catch {
+      if (state.userId !== userId) return;
+      setState({ userId, ready: true, items: [], loadError: true });
+    }
   },
 
   unload(): void {
@@ -55,24 +84,58 @@ export const transactionStore = {
   },
 
   async add(input: NewTransactionInput): Promise<Transaction> {
-    if (!state.userId) throw new Error('Sessão encerrada.');
-    const created: Transaction = { ...input, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
-    setState({ ...state, items: [created, ...state.items].sort(byNewest) });
-    await persist();
+    const userId = state.userId;
+    if (!userId) throw new Error('Sessão encerrada.');
+    const remote = await apiRequest<ApiTransaction>('/transactions', {
+      method: 'POST',
+      body: {
+        type: input.type,
+        category: input.category,
+        description: input.description,
+        amountInCents: input.amountInCents,
+        occurredAt: new Date(input.occurredAt).toISOString(),
+      },
+    });
+    const extras: LocalExtras = {};
+    if (input.receiptUri) extras.receiptUri = input.receiptUri;
+    if (input.location) extras.location = input.location;
+    const created = fromApi(remote, extras);
+    if (extras.receiptUri || extras.location) {
+      await updateExtras(userId, (all) => {
+        all[created.id] = extras;
+      });
+    }
+    if (state.userId === userId) setState({ ...state, items: [created, ...state.items].sort(byNewest) });
     return created;
   },
 
   async remove(id: string): Promise<boolean> {
-    if (!state.items.some((item) => item.id === id)) return false;
-    setState({ ...state, items: state.items.filter((item) => item.id !== id) });
-    await persist();
+    const userId = state.userId;
+    if (!userId || !state.items.some((item) => item.id === id)) return false;
+    try {
+      await apiRequest<void>(`/transactions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) throw error; // 404: já não existe no servidor
+    }
+    await updateExtras(userId, (all) => {
+      delete all[id];
+    });
+    if (state.userId === userId) setState({ ...state, items: state.items.filter((item) => item.id !== id) });
     return true;
   },
 
   async updateCategory(id: string, category: string): Promise<boolean> {
-    if (!state.items.some((item) => item.id === id)) return false;
-    setState({ ...state, items: state.items.map((item) => (item.id === id ? { ...item, category } : item)) });
-    await persist();
+    const userId = state.userId;
+    if (!userId || !state.items.some((item) => item.id === id)) return false;
+    try {
+      await apiRequest<ApiTransaction>(`/transactions/${encodeURIComponent(id)}`, { method: 'PATCH', body: { category } });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return false;
+      throw error;
+    }
+    if (state.userId === userId) {
+      setState({ ...state, items: state.items.map((item) => (item.id === id ? { ...item, category } : item)) });
+    }
     return true;
   },
 };
