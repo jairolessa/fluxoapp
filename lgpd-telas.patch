@@ -1,0 +1,123 @@
+diff -ru a/app/(tabs)/perfil.tsx b/app/(tabs)/perfil.tsx
+--- a/app/(tabs)/perfil.tsx	2026-11-25 16:02:42.341173793 -0300
++++ b/app/(tabs)/perfil.tsx	2026-11-25 16:02:42.369826313 -0300
+@@ -19,7 +19,9 @@
+       email={user.email}
+       fullName={user.fullName}
+       onChangeName={() => router.push('/personalize-name')}
++      onDeleteAccount={() => router.push('/excluir-conta')}
+       onOpenBudget={() => router.push('/orcamento')}
++      onOpenTerms={() => router.push('/termos')}
+       onSignOut={() => void signOut()}
+       preferredName={user.preferredName ?? ''}
+       updateId={Updates.updateId}
+diff -ru a/app/_layout.tsx b/app/_layout.tsx
+--- a/app/_layout.tsx	2026-11-25 16:02:42.333603248 -0300
++++ b/app/_layout.tsx	2026-11-25 16:02:42.369336891 -0300
+@@ -11,6 +11,7 @@
+ });
+ 
+ const AUTH_ROUTES = new Set(['register', 'forgot-password']);
++const PUBLIC_ROUTES = new Set(['termos']);
+ 
+ function useAuthRedirect() {
+   const { user, loading } = useSession();
+@@ -20,6 +21,7 @@
+ 
+   useEffect(() => {
+     if (loading) return;
++    if (firstSegment && PUBLIC_ROUTES.has(firstSegment)) return;
+     const inAuthArea = firstSegment === undefined || AUTH_ROUTES.has(firstSegment);
+     if (!user && !inAuthArea) router.replace('/');
+     else if (user && inAuthArea) router.replace(user.preferredName ? '/home' : '/personalize-name');
+@@ -40,6 +42,8 @@
+       <Stack.Screen name="personalize-name" />
+       <Stack.Screen name="(tabs)" />
+       <Stack.Screen name="orcamento-editar" />
++      <Stack.Screen name="termos" />
++      <Stack.Screen name="excluir-conta" />
+       <Stack.Screen name="transaction/[id]" />
+       <Stack.Screen name="transaction/[id]/category" />
+     </Stack>
+diff -ru a/app/register.tsx b/app/register.tsx
+--- a/app/register.tsx	2026-11-25 16:02:42.337409634 -0300
++++ b/app/register.tsx	2026-11-25 16:02:42.369404054 -0300
+@@ -8,6 +8,7 @@
+ 
+   return (
+     <RegisterScreen
++      onOpenTerms={() => router.push('/termos')}
+       onBackToLogin={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+       onSubmit={async (fullName, email, password) => {
+         await register(fullName, email, password);
+diff -ru a/src/screens/profile/ProfileScreen.tsx b/src/screens/profile/ProfileScreen.tsx
+--- a/src/screens/profile/ProfileScreen.tsx	2026-11-25 16:02:42.348034463 -0300
++++ b/src/screens/profile/ProfileScreen.tsx	2026-11-25 16:02:42.369737958 -0300
+@@ -14,10 +14,12 @@
+   updateId: string | null;
+   onChangeName: () => void;
+   onOpenBudget: () => void;
++  onOpenTerms: () => void;
++  onDeleteAccount: () => void;
+   onSignOut: () => void;
+ };
+ 
+-export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onSignOut }: ProfileScreenProps) {
++export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onOpenTerms, onDeleteAccount, onSignOut }: ProfileScreenProps) {
+   const confirmSignOut = async () => {
+     if (await confirmAction('Sair da conta?', 'Você precisará entrar novamente para ver suas movimentações.', 'Sair')) onSignOut();
+   };
+@@ -68,6 +70,13 @@
+         </View>
+       </View>
+ 
++      <Text accessibilityRole="header" style={shared.sectionTitle}>Privacidade</Text>
++      <View style={[shared.card, shared.stack]}>
++        <Text style={styles.cardText}>Veja onde seus dados ficam guardados e como usamos cada um deles.</Text>
++        <PrimaryButton label="Termos e política de privacidade" onPress={onOpenTerms} variant="secondary" />
++        <PrimaryButton label="Excluir minha conta" onPress={onDeleteAccount} variant="danger" />
++      </View>
++
+       <PrimaryButton label="Sair da conta" onPress={confirmSignOut} style={styles.signOut} variant="secondary" />
+     </Screen>
+   );
+diff -ru a/src/screens/register/register-screen.tsx b/src/screens/register/register-screen.tsx
+--- a/src/screens/register/register-screen.tsx	2026-11-25 16:02:42.350507430 -0300
++++ b/src/screens/register/register-screen.tsx	2026-11-25 16:02:42.369654882 -0300
+@@ -37,6 +37,7 @@
+ 
+ type RegisterScreenProps = {
+   onBackToLogin: () => void;
++  onOpenTerms: () => void;
+   onSubmit: (fullName: string, email: string, password: string) => Promise<void>;
+ };
+ 
+@@ -70,6 +71,7 @@
+ 
+ export default function RegisterScreen({
+   onBackToLogin,
++  onOpenTerms,
+   onSubmit,
+ }: RegisterScreenProps) {
+   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+@@ -199,7 +201,11 @@
+                         {values.acceptedTerms ? <Text style={styles.checkboxMark}>✓</Text> : null}
+                       </View>
+                       <Text style={styles.termsText}>
+-                        Li e aceito os termos de uso e a política de privacidade.
++                        Li e aceito os{' '}
++                        <Text accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLink}>
++                          termos de uso e a política de privacidade
++                        </Text>
++                        .
+                       </Text>
+                     </Pressable>
+                     {touched.acceptedTerms && errors.acceptedTerms ? (
+@@ -343,6 +349,7 @@
+   checkboxChecked: { backgroundColor: colors.darkGreen, borderColor: colors.darkGreen },
+   checkboxMark: { color: colors.white, fontSize: 15, fontWeight: '800' },
+   termsText: { color: colors.muted, flex: 1, fontSize: 13, lineHeight: 20 },
++  termsLink: { fontWeight: '700', textDecorationLine: 'underline' },
+   inputError: { borderColor: colors.danger },
+   inputFocused: { borderColor: colors.darkGreen, borderWidth: 2 },
+   errorText: { color: colors.danger, fontSize: 12, marginTop: 6 },

@@ -12,6 +12,7 @@ type SessionValue = {
   register: (fullName: string, email: string, password: string) => Promise<User>;
   signOut: () => Promise<void>;
   updatePreferredName: (preferredName: string) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
@@ -79,9 +80,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      if (!user) return;
+      await authStore.deleteAccount(password);
+      await transactionStore.clearLocalData(user.id);
+      await authStore.clearSession();
+      setUser(null);
+    },
+    [user],
+  );
+
   const value = useMemo<SessionValue>(
-    () => ({ user, loading, signIn, register, signOut, updatePreferredName }),
-    [user, loading, signIn, register, signOut, updatePreferredName],
+    () => ({ user, loading, signIn, register, signOut, updatePreferredName, deleteAccount }),
+    [user, loading, signIn, register, signOut, updatePreferredName, deleteAccount],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

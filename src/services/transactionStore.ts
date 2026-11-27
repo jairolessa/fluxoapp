@@ -1,6 +1,6 @@
 import { NewTransactionInput, Transaction, TransactionType } from '../domain/finance';
 import { ApiError, apiRequest } from './apiClient';
-import { readJson, writeJson } from './storage';
+import { readJson, removeKey, writeJson } from './storage';
 
 export type TransactionState = {
   userId: string | null;
@@ -81,6 +81,11 @@ export const transactionStore = {
       if (state.userId !== userId) return;
       setState({ userId, ready: true, items: [], loadError: true });
     }
+  },
+
+  /** Apaga o que fica só neste aparelho (fotos de comprovante) quando a conta é excluída. */
+  async clearLocalData(userId: string): Promise<void> {
+    await removeKey(extrasKey(userId));
   },
 
   unload(): void {

@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from '../legal/terms';
 import { ApiError, apiRequest } from './apiClient';
 import { tokenStorage } from './tokenStorage';
 
@@ -38,7 +39,7 @@ async function authenticate(path: string, body: unknown): Promise<User> {
 
 export const authStore = {
   register(fullName: string, email: string, password: string): Promise<User> {
-    return authenticate('/auth/register', { fullName: fullName.trim(), email: email.trim(), password, acceptedTerms: true });
+    return authenticate('/auth/register', { fullName: fullName.trim(), email: email.trim(), password, acceptedTerms: true, termsVersion: TERMS_VERSION });
   },
 
   login(email: string, password: string): Promise<User> {
@@ -73,6 +74,10 @@ export const authStore = {
 
   async setPreferredName(preferredName: string): Promise<User> {
     return toUser(await apiRequest<ApiUser>('/users/me/preferred-name', { method: 'PATCH', body: { preferredName } }));
+  },
+
+  async deleteAccount(password: string): Promise<void> {
+    await apiRequest<void>('/users/me/deletion', { method: 'POST', body: { password } });
   },
 
   clearSession(): Promise<void> {
