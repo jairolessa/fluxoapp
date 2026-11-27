@@ -11,6 +11,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 });
 
 const AUTH_ROUTES = new Set(['register', 'forgot-password']);
+const PUBLIC_ROUTES = new Set(['termos']);
 
 function useAuthRedirect() {
   const { user, loading } = useSession();
@@ -20,6 +21,7 @@ function useAuthRedirect() {
 
   useEffect(() => {
     if (loading) return;
+    if (firstSegment && PUBLIC_ROUTES.has(firstSegment)) return;
     const inAuthArea = firstSegment === undefined || AUTH_ROUTES.has(firstSegment);
     if (!user && !inAuthArea) router.replace('/');
     else if (user && inAuthArea) router.replace(user.preferredName ? '/home' : '/personalize-name');
@@ -40,6 +42,8 @@ function RootNavigator() {
       <Stack.Screen name="personalize-name" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="orcamento-editar" />
+      <Stack.Screen name="termos" />
+      <Stack.Screen name="excluir-conta" />
       <Stack.Screen name="transaction/[id]" />
       <Stack.Screen name="transaction/[id]/category" />
     </Stack>

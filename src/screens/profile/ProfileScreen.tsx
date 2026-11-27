@@ -14,10 +14,12 @@ type ProfileScreenProps = {
   updateId: string | null;
   onChangeName: () => void;
   onOpenBudget: () => void;
+  onOpenTerms: () => void;
+  onDeleteAccount: () => void;
   onSignOut: () => void;
 };
 
-export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onSignOut }: ProfileScreenProps) {
+export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onOpenTerms, onDeleteAccount, onSignOut }: ProfileScreenProps) {
   const confirmSignOut = async () => {
     if (await confirmAction('Sair da conta?', 'Você precisará entrar novamente para ver suas movimentações.', 'Sair')) onSignOut();
   };
@@ -66,6 +68,13 @@ export default function ProfileScreen({ fullName, email, preferredName, connecti
           <Text style={shared.label}>Atualização instalada</Text>
           <Text style={shared.value}>{updateId ? updateId.slice(0, 8) : 'Versão original'}</Text>
         </View>
+      </View>
+
+      <Text accessibilityRole="header" style={shared.sectionTitle}>Privacidade</Text>
+      <View style={[shared.card, shared.stack]}>
+        <Text style={styles.cardText}>Veja onde seus dados ficam guardados e como usamos cada um deles.</Text>
+        <PrimaryButton label="Termos e política de privacidade" onPress={onOpenTerms} variant="secondary" />
+        <PrimaryButton label="Excluir minha conta" onPress={onDeleteAccount} variant="danger" />
       </View>
 
       <PrimaryButton label="Sair da conta" onPress={confirmSignOut} style={styles.signOut} variant="secondary" />

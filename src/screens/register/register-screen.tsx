@@ -37,6 +37,7 @@ type RegisterValues = {
 
 type RegisterScreenProps = {
   onBackToLogin: () => void;
+  onOpenTerms: () => void;
   onSubmit: (fullName: string, email: string, password: string) => Promise<void>;
 };
 
@@ -70,6 +71,7 @@ const registerSchema = Yup.object({
 
 export default function RegisterScreen({
   onBackToLogin,
+  onOpenTerms,
   onSubmit,
 }: RegisterScreenProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -199,7 +201,11 @@ export default function RegisterScreen({
                         {values.acceptedTerms ? <Text style={styles.checkboxMark}>✓</Text> : null}
                       </View>
                       <Text style={styles.termsText}>
-                        Li e aceito os termos de uso e a política de privacidade.
+                        Li e aceito os{' '}
+                        <Text accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLink}>
+                          termos de uso e a política de privacidade
+                        </Text>
+                        .
                       </Text>
                     </Pressable>
                     {touched.acceptedTerms && errors.acceptedTerms ? (
@@ -343,6 +349,7 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.darkGreen, borderColor: colors.darkGreen },
   checkboxMark: { color: colors.white, fontSize: 15, fontWeight: '800' },
   termsText: { color: colors.muted, flex: 1, fontSize: 13, lineHeight: 20 },
+  termsLink: { fontWeight: '700', textDecorationLine: 'underline' },
   inputError: { borderColor: colors.danger },
   inputFocused: { borderColor: colors.darkGreen, borderWidth: 2 },
   errorText: { color: colors.danger, fontSize: 12, marginTop: 6 },

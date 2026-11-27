@@ -8,6 +8,7 @@ export default function RegisterRoute() {
 
   return (
     <RegisterScreen
+      onOpenTerms={() => router.push('/termos')}
       onBackToLogin={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       onSubmit={async (fullName, email, password) => {
         await register(fullName, email, password);
