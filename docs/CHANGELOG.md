@@ -1,0 +1,24 @@
+# Changelog do Fluxo desde a AV2
+
+A AV2 foi apresentada com a versão de 23/10/2026 (PR #2). Cada item traz o motivo. "Validação" diz como foi conferido; só há validação com usuários onde está escrito.
+
+## 27/11/2026 — Acessibilidade (rodada AV3)
+- **Termos no cadastro:** link separado do checkbox. *Por quê:* controle interativo dentro de outro (axe `nested-interactive`, WCAG 4.1.2). *Validação:* axe, 0 violações.
+- **Tela de categoria:** `aria-checked` nas opções. *Por quê:* opções de rádio sem estado para leitores de tela. *Validação:* axe.
+- **Zoom 200%:** título menor abaixo de 300 px e identidade do Perfil quebrando linha. *Por quê:* palavras e nome quebravam no meio. *Validação:* captura em 195 px, sem rolagem horizontal.
+- **Antes:** itens de lista e chips com nome acessível sem o texto visível (24 achados de axe). **Depois:** 0 em 21 estados de tela, com `aria-checked`, rótulos que começam pelo texto visível, `role=alert` nos erros e página 404 amigável.
+
+## 26–27/11/2026 — Privacidade (LGPD)
+- **Tela de termos de uso e política de privacidade** e **exclusão de conta** no Perfil, com confirmação da senha e do ato. *Por quê:* dados financeiros pessoais exigem transparência e controle do titular.
+
+## 23–24/11/2026 — Integração com o backend
+- **API online:** cliente HTTP com token, tempo limite e mensagens de erro; autenticação, transações, orçamento e localização gravados no servidor; token no armazenamento seguro. *Por quê:* dados saem da memória do aparelho e passam a persistir.
+- **Redefinição de senha** por código enviado por e-mail. *Por quê:* recuperar acesso sem suporte manual.
+- **Senha com mínimo alinhado ao servidor** e remoção dos dados de exemplo. *Por quê:* regras iguais no app e no backend; usuário novo vê estados vazios reais.
+- **Expo atualizado** e variáveis de ambiente fora do repositório. *Por quê:* manutenção e segurança.
+
+## 16/11/2026 — Orçamento mais fácil de achar
+- **Aba "Orçamento"** na navegação. *Por quê:* achado U-02 (P1 não encontrou o orçamento na T5). *Validação:* inspeção; reteste com usuário pendente.
+
+## 21–23/10/2026 — Base da AV2
+- Aviso de sucesso/erro anunciado (✓/✕), botões com carregamento, exclusão com confirmação, cadastro e edição de orçamento, contrastes corrigidos, foco visível e alvos de 44 px. Detalhes e severidades em [matriz-iteracao.md](matriz-iteracao.md) e [avaliacao-heuristica.md](avaliacao-heuristica.md).
