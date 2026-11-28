@@ -59,6 +59,7 @@ export default function TransactionCategoryScreen({ transaction, ready, onBack, 
                 <Pressable
                   accessibilityRole="radio"
                   accessibilityState={{ checked }}
+                  aria-checked={checked}
                   key={category}
                   onBlur={() => setFocusedCategory((current) => (current === category ? null : current))}
                   onFocus={() => setFocusedCategory(category)}

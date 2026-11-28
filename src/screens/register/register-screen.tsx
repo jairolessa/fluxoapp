@@ -201,13 +201,11 @@ export default function RegisterScreen({
                       <View style={[styles.checkbox, values.acceptedTerms ? styles.checkboxChecked : undefined]}>
                         {values.acceptedTerms ? <Text style={styles.checkboxMark}>✓</Text> : null}
                       </View>
-                      <Text style={styles.termsText}>
-                        Li e aceito os{' '}
-                        <Text accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLink}>
-                          termos de uso e a política de privacidade
-                        </Text>
-                        .
-                      </Text>
+                      <Text style={styles.termsText}>Li e aceito os termos de uso e a política de privacidade.</Text>
+                    </Pressable>
+                    {/* Fora do checkbox: controles interativos não podem ficar aninhados (WCAG 4.1.2). */}
+                    <Pressable accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLinkRow}>
+                      <Text style={styles.termsLink}>Ler termos de uso e política de privacidade</Text>
                     </Pressable>
                     {touched.acceptedTerms && errors.acceptedTerms ? (
                       <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.errorText}>{errors.acceptedTerms}</Text>
@@ -350,7 +348,8 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.darkGreen, borderColor: colors.darkGreen },
   checkboxMark: { color: colors.white, fontSize: 15, fontWeight: '800' },
   termsText: { color: colors.muted, flex: 1, fontSize: 13, lineHeight: 20 },
-  termsLink: { fontWeight: '700', textDecorationLine: 'underline' },
+  termsLinkRow: { justifyContent: 'center', minHeight: 44 },
+  termsLink: { color: colors.darkGreen, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
   inputError: { borderColor: colors.danger },
   inputFocused: { borderColor: colors.darkGreen, borderWidth: 2 },
   errorText: { color: colors.danger, fontSize: 12, marginTop: 6 },

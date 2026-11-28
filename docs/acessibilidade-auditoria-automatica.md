@@ -19,3 +19,18 @@
 ## Limites
 
 Pendentes e dependentes de pessoas/aparelho: tarefa completa com VoiceOver/TalkBack e retestes com usuários.
+
+## Rodada com a versão integrada ao backend (27/11/2026)
+
+**Método:** build web com a API simulada (mesmos endpoints do app) e 21 estados de tela (incluindo vazio, erro de formulário, termos, excluir conta e página 404). Relatório bruto: [evidencias-axe-backend.json](evidencias-axe-backend.json).
+
+| Verificação | Resultado |
+|---|---|
+| axe (WCAG 2.0/2.1 A e AA), 21 estados | 0 violações após as correções desta rodada |
+| Achados novos corrigidos | `nested-interactive` no cadastro (link dos termos dentro do checkbox → link separado); `aria-required-attr` em 6 opções da tela de categoria (`aria-checked`) |
+| Alvos de toque | nenhum controle visível abaixo de 44 px nas telas medidas |
+| Zoom 200% (viewport de 195 px) | sem rolagem horizontal em nenhuma das 21 telas; título e card do Perfil ajustados; "movimentação" ainda quebra no meio em "Nova movimentação" (nada é cortado) |
+| Daltonismo (protanopia, deuteranopia, tritanopia, acromatopsia) | receita/despesa e erros seguem distinguíveis por sinal (+/−), texto e símbolo |
+| Fluxos com a API simulada | cadastro, nome, estado vazio, nova movimentação com aviso, exclusão com confirmação, sair/entrar e erro de senha: todos passaram |
+
+**Limites:** a API usada é uma simulação local, não o servidor real; leitor de tela em aparelho, avaliação cruzada, A/B, teste de 5 segundos, card sorting e tree testing não são medidos por ferramenta.
