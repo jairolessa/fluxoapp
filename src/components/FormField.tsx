@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
+/** Campos que não são e-mail, senha ou nome do cadastro: sem autopreenchimento, para o iOS não pintar o fundo de amarelo (texto claro fica ilegível). */
+export const NO_AUTOFILL = { autoComplete: 'off', importantForAutofill: 'no', textContentType: 'none' } as const;
+
 type FormFieldProps = TextInputProps & {
   label: string;
   error?: string;

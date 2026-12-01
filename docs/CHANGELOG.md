@@ -2,6 +2,9 @@
 
 A AV2 foi apresentada com a versão de 23/10/2026 (PR #2). Cada item traz o motivo. "Validação" diz como foi conferido; só há validação com usuários onde está escrito.
 
+## 30/11/2026 — Achados da avaliação cruzada (iOS)
+- **Autopreenchimento desligado** no nome de exibição, nos limites do orçamento e em valor/descrição da nova movimentação. *Por quê:* a avaliadora viu o iOS pintar esses campos de amarelo, com texto branco ilegível, e o nome parecer travado (severidade 3, achados 01 e 02). *Validação:* `tsc` sem erros; **teste no iPhone pendente**.
+
 ## 27/11/2026 — Acessibilidade (rodada AV3)
 - **Termos no cadastro:** link separado do checkbox. *Por quê:* controle interativo dentro de outro (axe `nested-interactive`, WCAG 4.1.2). *Validação:* axe, 0 violações.
 - **Tela de categoria:** `aria-checked` nas opções. *Por quê:* opções de rádio sem estado para leitores de tela. *Validação:* axe.

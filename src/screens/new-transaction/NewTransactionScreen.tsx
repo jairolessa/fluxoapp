@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Yup from 'yup';
 import Chip from '../../components/Chip';
-import FormField from '../../components/FormField';
+import FormField, { NO_AUTOFILL } from '../../components/FormField';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen from '../../components/Screen';
 import { categoriesFor, formatCurrency, NewTransactionInput, parseAmountToCents, TransactionLocation, TransactionType } from '../../domain/finance';
@@ -94,6 +94,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                 </View>
 
                 <FormField
+                  {...NO_AUTOFILL}
                   error={errors.amountDigits}
                   keyboardType="number-pad"
                   label="Valor (obrigatório)"
@@ -105,6 +106,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                 />
 
                 <FormField
+                  {...NO_AUTOFILL}
                   autoCapitalize="sentences"
                   error={errors.description}
                   label="Descrição (obrigatória)"

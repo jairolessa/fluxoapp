@@ -71,7 +71,8 @@ export default function PersonalizeNameScreen({ initialName, onContinue }: Perso
                     <TextInput
                       accessibilityLabel="Como você quer ser chamado"
                       autoCapitalize="words"
-                      autoComplete="name"
+                      autoComplete="off"
+                      importantForAutofill="no"
                       onBlur={(event) => { setIsNameFocused(false); handleBlur('preferredName')(event); }}
                       onChangeText={handleChange('preferredName')}
                       onFocus={() => setIsNameFocused(true)}
@@ -80,7 +81,7 @@ export default function PersonalizeNameScreen({ initialName, onContinue }: Perso
                       placeholderTextColor={colors.muted}
                       returnKeyType="done"
                       style={[styles.input, isNameFocused ? styles.inputFocused : undefined, touched.preferredName && errors.preferredName ? styles.inputError : undefined]}
-                      textContentType="givenName"
+                      textContentType="none"
                       value={values.preferredName}
                     />
                     {touched.preferredName && errors.preferredName ? (

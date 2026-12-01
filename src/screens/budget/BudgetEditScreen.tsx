@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import FormField from '../../components/FormField';
+import FormField, { NO_AUTOFILL } from '../../components/FormField';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen, { screenStyles as shared } from '../../components/Screen';
 import { BudgetLimits, EXPENSE_CATEGORIES, formatCurrency, parseAmountToCents } from '../../domain/finance';
@@ -53,6 +53,7 @@ export default function BudgetEditScreen({ limits, configured, onBack, onSave }:
           const cents = draft[category];
           return (
             <FormField
+              {...NO_AUTOFILL}
               error={cents > 0 ? undefined : 'Informe um limite maior que zero.'}
               key={category}
               keyboardType="number-pad"
