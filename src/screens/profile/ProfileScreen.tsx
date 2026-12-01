@@ -83,8 +83,8 @@ export default function ProfileScreen({ fullName, email, preferredName, connecti
 }
 
 const styles = StyleSheet.create({
-  identity: { alignItems: 'center', flexDirection: 'row', gap: spacing.md },
-  identityText: { flex: 1 },
+  identity: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  identityText: { flex: 1, minWidth: 140 },
   avatar: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: 28, height: 56, justifyContent: 'center', width: 56 },
   avatarText: { color: colors.surface, fontSize: 22, fontWeight: '800' },
   cardText: { color: colors.muted, fontSize: 15, lineHeight: 22 },

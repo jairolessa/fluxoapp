@@ -191,6 +191,7 @@ export default function RegisterScreen({
                       accessibilityRole="checkbox"
                       accessibilityLabel="Li e aceito os termos de uso e a política de privacidade"
                       accessibilityState={{ checked: values.acceptedTerms }}
+                      aria-checked={values.acceptedTerms}
                       onPress={() => {
                         setFieldValue('acceptedTerms', !values.acceptedTerms);
                         setFieldTouched('acceptedTerms', true, false);
@@ -200,16 +201,14 @@ export default function RegisterScreen({
                       <View style={[styles.checkbox, values.acceptedTerms ? styles.checkboxChecked : undefined]}>
                         {values.acceptedTerms ? <Text style={styles.checkboxMark}>✓</Text> : null}
                       </View>
-                      <Text style={styles.termsText}>
-                        Li e aceito os{' '}
-                        <Text accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLink}>
-                          termos de uso e a política de privacidade
-                        </Text>
-                        .
-                      </Text>
+                      <Text style={styles.termsText}>Li e aceito os termos de uso e a política de privacidade.</Text>
+                    </Pressable>
+                    {/* Fora do checkbox: controles interativos não podem ficar aninhados (WCAG 4.1.2). */}
+                    <Pressable accessibilityRole="link" onPress={onOpenTerms} style={styles.termsLinkRow}>
+                      <Text style={styles.termsLink}>Ler termos de uso e política de privacidade</Text>
                     </Pressable>
                     {touched.acceptedTerms && errors.acceptedTerms ? (
-                      <Text accessibilityLiveRegion="polite" style={styles.errorText}>{errors.acceptedTerms}</Text>
+                      <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.errorText}>{errors.acceptedTerms}</Text>
                     ) : null}
                   </View>
 
@@ -259,7 +258,7 @@ function Field({ error, label, touched, ...inputProps }: FieldProps) {
         placeholderTextColor={colors.muted}
         style={[styles.input, focused ? styles.inputFocused : undefined, touched && error ? styles.inputError : undefined]}
       />
-      {touched && error ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text> : null}
+      {touched && error ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -318,7 +317,7 @@ function PasswordField({
           <Text style={styles.visibilityText}>{isVisible ? 'Ocultar' : 'Mostrar'}</Text>
         </Pressable>
       </View>
-      {touched && error ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text> : null}
+      {touched && error ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -349,7 +348,8 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.darkGreen, borderColor: colors.darkGreen },
   checkboxMark: { color: colors.white, fontSize: 15, fontWeight: '800' },
   termsText: { color: colors.muted, flex: 1, fontSize: 13, lineHeight: 20 },
-  termsLink: { fontWeight: '700', textDecorationLine: 'underline' },
+  termsLinkRow: { justifyContent: 'center', minHeight: 44 },
+  termsLink: { color: colors.darkGreen, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
   inputError: { borderColor: colors.danger },
   inputFocused: { borderColor: colors.darkGreen, borderWidth: 2 },
   errorText: { color: colors.danger, fontSize: 12, marginTop: 6 },

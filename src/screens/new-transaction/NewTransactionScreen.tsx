@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Yup from 'yup';
 import Chip from '../../components/Chip';
-import FormField from '../../components/FormField';
+import FormField, { NO_AUTOFILL } from '../../components/FormField';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen from '../../components/Screen';
 import { categoriesFor, formatCurrency, NewTransactionInput, parseAmountToCents, TransactionLocation, TransactionType } from '../../domain/finance';
@@ -88,12 +88,13 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
 
             return (
               <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <View accessibilityRole="radiogroup" style={styles.row}>
+                <View accessibilityRole="radiogroup" style={styles.wrap}>
                   <Chip label="Despesa" onPress={() => { setFieldValue('type', 'expense'); setFieldValue('category', ''); }} selected={values.type === 'expense'} />
                   <Chip label="Receita" onPress={() => { setFieldValue('type', 'income'); setFieldValue('category', ''); }} selected={values.type === 'income'} />
                 </View>
 
                 <FormField
+                  {...NO_AUTOFILL}
                   error={errors.amountDigits}
                   keyboardType="number-pad"
                   label="Valor (obrigatório)"
@@ -105,6 +106,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                 />
 
                 <FormField
+                  {...NO_AUTOFILL}
                   autoCapitalize="sentences"
                   error={errors.description}
                   label="Descrição (obrigatória)"
@@ -123,7 +125,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                       <Chip key={category} label={category} onPress={() => { setFieldValue('category', category); setFieldTouched('category', true, false); }} selected={values.category === category} />
                     ))}
                   </View>
-                  {touched.category && errors.category ? <Text accessibilityLiveRegion="polite" style={styles.error}>{errors.category}</Text> : null}
+                  {touched.category && errors.category ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>{errors.category}</Text> : null}
                 </View>
 
                 <View style={styles.card}>
@@ -161,7 +163,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                   )}
                 </View>
 
-                <Text accessibilityLiveRegion="polite" style={styles.connection}>
+                <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.connection}>
                   {connection.online ? `Conectado: ${connection.label}.` : 'Sem conexão: a movimentação será salva neste aparelho.'}
                 </Text>
 

@@ -1,5 +1,5 @@
 import { ReactNode, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, interactions, minTouchTarget, spacing, typography } from '../theme/tokens';
 
@@ -12,6 +12,8 @@ type ScreenProps = {
 
 export default function Screen({ title, onBack, scroll = true, children }: ScreenProps) {
   const [backFocused, setBackFocused] = useState(false);
+  // Em ampliação de 200% a tela útil fica em ~195 px: título menor evita quebrar palavras no meio.
+  const compact = useWindowDimensions().width < 300;
 
   const header = (
     <View style={styles.header}>
@@ -27,7 +29,7 @@ export default function Screen({ title, onBack, scroll = true, children }: Scree
           <Text style={styles.backText}>‹ Voltar</Text>
         </Pressable>
       ) : null}
-      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, compact ? styles.titleCompact : undefined]}>{title}</Text>
     </View>
   );
 
@@ -67,5 +69,6 @@ const styles = StyleSheet.create({
   backText: { color: '#BBF7D0', fontSize: 15, fontWeight: '700' },
   pressed: { opacity: interactions.pressedOpacity },
   focused: { borderColor: interactions.focusOnDark, borderWidth: 2 },
+  titleCompact: { fontSize: 22, lineHeight: 28 },
   title: { color: colors.surface, fontSize: typography.size.screenTitle, fontWeight: typography.weight.extraBold, lineHeight: typography.lineHeight.screenTitle, marginTop: spacing.sm },
 });
