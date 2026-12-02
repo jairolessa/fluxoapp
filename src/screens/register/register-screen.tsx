@@ -295,7 +295,8 @@ function PasswordField({
       <View style={[styles.passwordContainer, focused ? styles.inputFocused : undefined, touched && error ? styles.inputError : undefined]}>
         <TextInput
           accessibilityLabel={label}
-          autoComplete="new-password"
+          // Sem "newPassword": o iOS (Fabric) trava os campos seguintes depois da senha forte (RN #53050).
+          autoComplete="off"
           onBlur={(event) => { setFocused(false); onBlur(event); }}
           onChangeText={onChangeText}
           onFocus={() => setFocused(true)}
@@ -305,7 +306,7 @@ function PasswordField({
           returnKeyType={onSubmitEditing ? 'done' : 'next'}
           secureTextEntry={!isVisible}
           style={styles.passwordInput}
-          textContentType="newPassword"
+          textContentType="oneTimeCode"
           value={value}
         />
         <Pressable
