@@ -28,6 +28,9 @@ Fonte única: `src/theme/tokens.ts`. Nenhuma tela deve usar cor, tamanho ou espa
 | `successSurface` / `primary` | `#DCFCE7` / `#166534` | aviso de sucesso | texto sobre fundo | 6,49:1 |
 | `errorSurface` / `errorText` | `#FEE2E2` / `#7F1D1D` | aviso de erro | texto sobre fundo | 8,20:1 |
 | `fieldBorder` | `#64748B` | borda de campo e chip (não texto) | sobre `rowSurface` | 3,07:1 |
+| `fieldSurface` / `navy` | `#F1F5F9` / `#0F172A` | campo de formulário (fundo claro, texto escuro) | texto sobre fundo | 16,30:1 |
+| `placeholderOnLight` | `#475569` | placeholder em campo claro | sobre `fieldSurface` | 6,92:1 |
+| `fieldBorder` em campo claro | `#64748B` | borda (não texto) | sobre `fieldSurface` | 4,34:1 |
 
 Cores removidas por reprovarem: `#16A34A` com texto branco (3,30:1) e `muted` como placeholder no escuro (3,07:1).
 
@@ -57,7 +60,7 @@ Pesos: 400, 600, 700, 800. Linhas: 18, 22, 24, 36.
 | Componente | Variações e estados | Acessibilidade |
 |---|---|---|
 | `PrimaryButton` | `primary`, `secondary`, `danger`; normal, pressionado (opacidade 0,82 + escala 0,98), foco (anel 3 px), desabilitado, carregando (spinner + rótulo "Salvando…") | `role=button`, `disabled`/`busy`, `accessibilityHint` opcional, altura ≥ 44 |
-| `FormField` | rótulo sempre visível; normal, foco (borda 2 px `accent`), erro (borda + mensagem) | `accessibilityLabel`, mensagem com `role=alert` e região viva |
+| `FormField` | rótulo sempre visível; campo claro com texto escuro (continua legível quando o iOS pinta o fundo no autopreenchimento); normal, foco (borda 3 px `primary`), erro (borda 2 px `danger` + mensagem) | `accessibilityLabel`, mensagem com `role=alert` e região viva |
 | `Chip` | desmarcado, marcado, pressionado, foco | `role=radio`, `checked`, altura ≥ 44 |
 | `TransactionListItem` | pressionado, foco; memoizado | rótulo completo: tipo, descrição, categoria, valor, data |
 | `NoticeHost` | sucesso (✓) e erro (✕); entra com animação, fecha ao tocar ou em 3,5 s | `role=alert`, região viva, anúncio por leitor de tela, alvo ≥ 44 |
