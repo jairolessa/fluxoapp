@@ -2,6 +2,9 @@
 
 A AV2 foi apresentada com a versão de 23/10/2026 (PR #2). Cada item traz o motivo. "Validação" diz como foi conferido; só há validação com usuários onde está escrito.
 
+## 01/12/2026 — Campos travados no iPhone (causa encontrada)
+- **Senhas do cadastro e da redefinição sem a dica `newPassword`** (agora `textContentType="oneTimeCode"`, `autoComplete="off"`). *Por quê:* em vídeo do iPhone (iOS 26.3.1, Expo Go), depois do cadastro os campos ficam amarelos, o teclado da senha nem abre e as teclas são ignoradas no nome e no orçamento. É o problema conhecido do React Native com a nova arquitetura no iOS: a senha forte do iOS marca o campo, e o campo reaproveitado trava os seguintes ([react-native #53050](https://github.com/facebook/react-native/issues/53050)). *Validação:* fluxos e axe no navegador sem regressão; **teste no iPhone pendente**. Contrapartida: o cadastro deixa de oferecer a sugestão de senha forte do iOS.
+
 ## 30/11/2026 — Achados da avaliação cruzada (iOS)
 - **Campos de formulário claros, com texto escuro** (`FormField`). *Por quê:* desligar o autopreenchimento não resolveu: no iPhone o fundo amarelo continuou em todos os campos, e com letra branca sobre amarelo o texto some. Com letra escura o texto fica legível mesmo no amarelo (contraste 16,3:1; borda de foco 3 px verde). *Validação:* axe 0 violações em 21 telas; captura com amarelo simulado; **teste no iPhone pendente**.
 - **Autopreenchimento desligado** no nome de exibição, nos limites do orçamento e em valor/descrição da nova movimentação. *Por quê:* a avaliadora viu o iOS pintar esses campos de amarelo, com texto branco ilegível, e o nome parecer travado (severidade 3, achados 01 e 02). *Validação:* `tsc` sem erros; **teste no iPhone pendente**.
