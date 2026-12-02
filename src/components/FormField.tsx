@@ -20,7 +20,7 @@ export default function FormField({ label, error, touched, onBlur, onFocus, styl
       <Text style={styles.label}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={colors.placeholderOnDark}
+        placeholderTextColor={colors.placeholderOnLight}
         {...inputProps}
         onBlur={(event) => { setFocused(false); onBlur?.(event); }}
         onFocus={(event) => { setFocused(true); onFocus?.(event); }}
@@ -33,8 +33,8 @@ export default function FormField({ label, error, touched, onBlur, onFocus, styl
 
 const styles = StyleSheet.create({
   label: { color: colors.surface, fontSize: typography.size.label, fontWeight: typography.weight.bold, marginBottom: spacing.sm },
-  input: { backgroundColor: colors.rowSurface, borderColor: colors.fieldBorder, borderRadius: radii.control, borderWidth: 1, color: colors.surface, fontSize: typography.size.body, minHeight: 52, paddingHorizontal: spacing.md },
-  focused: { borderColor: colors.accent, borderWidth: 2 },
-  invalid: { borderColor: colors.expenseOnDark },
+  input: { backgroundColor: colors.fieldSurface, borderColor: colors.fieldBorder, borderRadius: radii.control, borderWidth: 1, color: colors.navy, fontSize: typography.size.body, minHeight: 52, paddingHorizontal: spacing.md },
+  focused: { borderColor: colors.primary, borderWidth: 3 },
+  invalid: { borderColor: colors.danger, borderWidth: 2 },
   error: { color: colors.expenseOnDark, fontSize: typography.size.caption, marginTop: 6 },
 });

@@ -20,6 +20,10 @@ export const colors = {
   placeholderOnDark: '#94A3B8',
   /** Border of inputs and unselected chips: 3.07:1 on rowSurface, 3.75:1 on navy (non-text contrast). */
   fieldBorder: '#64748B',
+  /** Campos claros sobre telas escuras: o iOS pinta o fundo de amarelo no autopreenchimento, e texto escuro continua legível. */
+  fieldSurface: '#F1F5F9',
+  /** Placeholder sobre fieldSurface: 6,92:1. */
+  placeholderOnLight: '#475569',
   successSurface: '#DCFCE7',
   errorSurface: '#FEE2E2',
   errorText: '#7F1D1D',
