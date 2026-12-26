@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import NoticeHost from '../src/components/NoticeHost';
 import { SessionProvider, useSession } from '../src/context/SessionContext';
@@ -55,9 +56,21 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <SessionProvider>
-        <RootNavigator />
-        <NoticeHost />
+        {/* No navegador de computador, mantém a largura de um celular centralizada. */}
+        <View style={styles.page}>
+          <View style={styles.app}>
+            <RootNavigator />
+            <NoticeHost />
+          </View>
+        </View>
       </SessionProvider>
     </SafeAreaProvider>
   );
 }
+
+const WEB_MAX_WIDTH = 520;
+
+const styles = StyleSheet.create({
+  page: { alignItems: 'center', backgroundColor: colors.navy, flex: 1 },
+  app: { flex: 1, maxWidth: Platform.OS === 'web' ? WEB_MAX_WIDTH : undefined, width: '100%' },
+});
