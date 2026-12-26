@@ -2,23 +2,20 @@
 
 Arquitetura: navegador -> Vercel (web) -> Render (API) -> Neon (PostgreSQL)
 
-## 1. Aplicar as mudanças
+## 1. Testar e fazer o merge
 
-O app já está no branch versao-web do repositório fluxoapp.
-A API precisa do patch. Rode na pasta do seu computador, ajustando o caminho:
+As mudanças estão nos branches versao-web (app) e deploy-web (API).
+Teste a API antes do merge, na pasta do seu computador:
 
     cd fluxoapp_API
-    git checkout -b deploy-web
-    git apply /caminho/fluxoapp-api-deploy.patch
+    git fetch origin
+    git checkout deploy-web
     ./mvnw test -Dtest='*IT,*Test'      # no Windows: mvnw.cmd
-    cp -r .data ../fluxo-data-backup    # guarda o banco local
-    git rm -r --cached .data hs_err_pid64220.log replay_pid64220.log
-    git add -A && git commit -m "feat: preparar deploy para a versao web"
-    git push -u origin deploy-web
 
-Faça o merge dos dois branches na branch principal.
-Só faça o merge da API se os testes passarem (eles não foram executados).
-Quem atualizar um clone antigo da API terá a pasta .data apagada: copie antes.
+Os testes não foram executados antes do envio. Só faça o merge se passarem.
+
+Atenção: o deploy-web remove a pasta .data do Git. Antes do checkout,
+copie essa pasta para fora do projeto se quiser manter o banco local.
 
 Se a API já estiver no Render, crie as variáveis do passo 3 ANTES do merge.
 Sem CORS_ALLOWED_ORIGINS a nova versão não sobe.
