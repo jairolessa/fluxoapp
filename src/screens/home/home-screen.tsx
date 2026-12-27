@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PrimaryButton from '../../components/PrimaryButton';
 import TransactionListItem from '../../components/TransactionListItem';
+import { useCategories } from '../../hooks/useCategories';
 import { BudgetLimits, buildInsight, formatCurrency, spendingByCategory, summarize, Transaction } from '../../domain/finance';
 import { colors, minTouchTarget, radii, spacing, typography } from '../../theme/tokens';
 
@@ -20,12 +21,13 @@ type HomeScreenProps = {
 };
 
 export default function HomeScreen({ preferredName, transactions, limits, ready, onNewTransaction, onOpenBudget, onOpenStatement, onOpenTransaction }: HomeScreenProps) {
+  const { expense } = useCategories();
   const greetingName = preferredName || 'você';
 
   const { summary, insight } = useMemo(() => {
     const now = Date.now();
-    return { summary: summarize(transactions, now), insight: buildInsight(spendingByCategory(transactions, now, limits)) };
-  }, [transactions, limits]);
+    return { summary: summarize(transactions, now), insight: buildInsight(spendingByCategory(transactions, now, limits, expense)) };
+  }, [transactions, limits, expense]);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>

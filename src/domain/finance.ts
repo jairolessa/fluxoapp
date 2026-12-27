@@ -19,12 +19,9 @@ export type Transaction = {
 
 export type NewTransactionInput = Omit<Transaction, 'id'>;
 
+/** Lista inicial; usada só enquanto as categorias do usuário não chegam do servidor. */
 export const EXPENSE_CATEGORIES = ['Alimentação', 'Moradia', 'Mobilidade', 'Saúde', 'Lazer', 'Outros'] as const;
 export const INCOME_CATEGORIES = ['Salário', 'Renda extra', 'Investimentos', 'Outros'] as const;
-
-export function categoriesFor(type: TransactionType): readonly string[] {
-  return type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-}
 
 export type BudgetLimits = Readonly<Record<string, number>>;
 
@@ -92,17 +89,18 @@ export function spendingByCategory(
   transactions: readonly Transaction[],
   now: number,
   limits: BudgetLimits = DEFAULT_BUDGET_LIMITS_IN_CENTS,
+  expenseCategories: readonly string[] = EXPENSE_CATEGORIES,
 ): CategorySpending[] {
   const spent = new Map<string, number>();
   for (const transaction of transactions) {
     if (transaction.type !== 'expense' || !isSameMonth(transaction.occurredAt, now)) continue;
     spent.set(transaction.category, (spent.get(transaction.category) ?? 0) + transaction.amountInCents);
   }
-  const categories = new Set<string>([...EXPENSE_CATEGORIES, ...spent.keys()]);
+  const categories = new Set<string>([...expenseCategories, ...spent.keys()]);
   return [...categories]
     .map((category) => {
       const spentInCents = spent.get(category) ?? 0;
-      const limitInCents = limits[category] ?? limits.Outros ?? DEFAULT_BUDGET_LIMITS_IN_CENTS.Outros;
+      const limitInCents = limits[category] ?? 0; // zero = sem limite
       return { category, spentInCents, limitInCents, status: budgetStatus(spentInCents, limitInCents) };
     })
     .sort((a, b) => b.spentInCents - a.spentInCents);

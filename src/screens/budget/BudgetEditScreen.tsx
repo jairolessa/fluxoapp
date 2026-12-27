@@ -3,31 +3,36 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import FormField, { NO_AUTOFILL } from '../../components/FormField';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen, { screenStyles as shared } from '../../components/Screen';
-import { BudgetLimits, EXPENSE_CATEGORIES, formatCurrency, parseAmountToCents } from '../../domain/finance';
+import { BudgetLimits, formatCurrency, parseAmountToCents } from '../../domain/finance';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 import { noticeStore } from '../../services/noticeStore';
 
 type BudgetEditScreenProps = {
   limits: BudgetLimits;
+  categories: readonly string[];
   configured: boolean;
   onBack: () => void;
   onSave: (limits: BudgetLimits) => Promise<void>;
 };
 
-const toDigits = (limits: BudgetLimits) =>
-  Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category, String(limits[category] ?? 0)]));
+const toDigits = (limits: BudgetLimits, categories: readonly string[]) =>
+  Object.fromEntries(categories.map((category) => [category, String(limits[category] ?? 0)]));
 
-export default function BudgetEditScreen({ limits, configured, onBack, onSave }: BudgetEditScreenProps) {
-  const [digits, setDigits] = useState<Record<string, string>>(() => toDigits(limits));
+export default function BudgetEditScreen({ limits, categories, configured, onBack, onSave }: BudgetEditScreenProps) {
+  const [digits, setDigits] = useState<Record<string, string>>(() => toDigits(limits, categories));
   const [saving, setSaving] = useState(false);
 
+  // Categorias sem valor ficam de fora: não têm limite.
   const draft = useMemo(
-    () => Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category, parseAmountToCents(digits[category] ?? '')])),
-    [digits],
+    () =>
+      Object.fromEntries(
+        categories.map((category) => [category, parseAmountToCents(digits[category] ?? '')] as const).filter(([, cents]) => cents > 0),
+      ),
+    [categories, digits],
   );
   const total = useMemo(() => Object.values(draft).reduce((sum, value) => sum + value, 0), [draft]);
-  const invalid = EXPENSE_CATEGORIES.some((category) => draft[category] <= 0);
-  const unchanged = configured && EXPENSE_CATEGORIES.every((category) => draft[category] === limits[category]);
+  const invalid = Object.keys(draft).length === 0;
+  const unchanged = configured && categories.every((category) => (draft[category] ?? 0) === (limits[category] ?? 0));
 
   const handleSave = async () => {
     if (invalid || saving) return;
@@ -46,22 +51,20 @@ export default function BudgetEditScreen({ limits, configured, onBack, onSave }:
     <Screen onBack={onBack} scroll={false} title={configured ? 'Editar orçamento' : 'Definir orçamento'}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 16 : 0} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
-          <Text style={shared.body}>Defina quanto você pretende gastar por mês em cada categoria. Avisamos quando você chegar perto do limite.</Text>
+          <Text style={shared.body}>Defina quanto você pretende gastar por mês. Deixe em branco as categorias sem limite (preencha pelo menos uma).</Text>
 
           <View style={styles.fields}>
-        {EXPENSE_CATEGORIES.map((category) => {
-          const cents = draft[category];
+        {categories.map((category) => {
+          const cents = draft[category] ?? 0;
           return (
             <FormField
               {...NO_AUTOFILL}
-              error={cents > 0 ? undefined : 'Informe um limite maior que zero.'}
               key={category}
               keyboardType="number-pad"
-              label={`${category} (obrigatório)`}
+              label={`${category} (opcional)`}
               returnKeyType="done"
               onChangeText={(text) => setDigits((current) => ({ ...current, [category]: String(parseAmountToCents(text)) }))}
-              placeholder="R$ 0,00"
-              touched
+              placeholder="Sem limite"
               value={cents > 0 ? formatCurrency(cents) : ''}
             />
           );

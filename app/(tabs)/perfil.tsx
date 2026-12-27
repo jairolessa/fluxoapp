@@ -21,6 +21,7 @@ export default function ProfileRoute() {
       onChangeName={() => router.push('/personalize-name')}
       onDeleteAccount={() => router.push('/excluir-conta')}
       onOpenBudget={() => router.push('/orcamento')}
+      onOpenCategories={() => router.push('/categorias')}
       onOpenTerms={() => router.push('/termos')}
       onSignOut={() => void signOut()}
       preferredName={user.preferredName ?? ''}

@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { setUnauthorizedHandler, wakeServer } from '../services/apiClient';
 import { authStore, User } from '../services/authStore';
 import { budgetStore } from '../services/budgetStore';
+import { categoryStore } from '../services/categoryStore';
 import { noticeStore } from '../services/noticeStore';
 import { transactionStore } from '../services/transactionStore';
 
@@ -49,9 +50,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (userId) {
       void transactionStore.load(userId);
       void budgetStore.load(userId);
+      void categoryStore.load(userId);
     } else {
       transactionStore.unload();
       budgetStore.unload();
+      categoryStore.unload();
     }
   }, [userId]);
 

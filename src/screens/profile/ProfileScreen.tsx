@@ -14,12 +14,13 @@ type ProfileScreenProps = {
   updateId: string | null;
   onChangeName: () => void;
   onOpenBudget: () => void;
+  onOpenCategories: () => void;
   onOpenTerms: () => void;
   onDeleteAccount: () => void;
   onSignOut: () => void;
 };
 
-export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onOpenTerms, onDeleteAccount, onSignOut }: ProfileScreenProps) {
+export default function ProfileScreen({ fullName, email, preferredName, connection, appVersion, updateId, onChangeName, onOpenBudget, onOpenCategories, onOpenTerms, onDeleteAccount, onSignOut }: ProfileScreenProps) {
   const confirmSignOut = async () => {
     if (await confirmAction('Sair da conta?', 'Você precisará entrar novamente para ver suas movimentações.', 'Sair')) onSignOut();
   };
@@ -47,6 +48,12 @@ export default function ProfileScreen({ fullName, email, preferredName, connecti
       <View style={[shared.card, shared.stack]}>
         <Text style={styles.cardText}>Defina quanto pretende gastar por mês em cada categoria e acompanhe o uso dos limites.</Text>
         <PrimaryButton label="Ver e editar orçamento" onPress={onOpenBudget} variant="secondary" />
+      </View>
+
+      <Text accessibilityRole="header" style={shared.sectionTitle}>Categorias</Text>
+      <View style={[shared.card, shared.stack]}>
+        <Text style={styles.cardText}>Crie, renomeie ou exclua as categorias de despesas e receitas.</Text>
+        <PrimaryButton label="Gerenciar categorias" onPress={onOpenCategories} variant="secondary" />
       </View>
 
       <Text accessibilityRole="header" style={shared.sectionTitle}>Conexão</Text>

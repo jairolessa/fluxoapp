@@ -1,12 +1,13 @@
 import { Formik } from 'formik';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Yup from 'yup';
 import Chip from '../../components/Chip';
 import FormField, { NO_AUTOFILL } from '../../components/FormField';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen from '../../components/Screen';
-import { categoriesFor, formatCurrency, NewTransactionInput, parseAmountToCents, TransactionLocation, TransactionType } from '../../domain/finance';
+import { formatCurrency, NewTransactionInput, parseAmountToCents, TransactionLocation, TransactionType } from '../../domain/finance';
+import { useCategories } from '../../hooks/useCategories';
 import { useConnection } from '../../hooks/useConnection';
 import { DevicePermissionError, getCurrentPlace, pickReceipt } from '../../services/device';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
@@ -23,10 +24,13 @@ type Values = {
 
 const initialValues: Values = { type: 'expense', description: '', amountDigits: '', category: '' };
 
-const schema = Yup.object({
+const buildSchema = (expense: string[], income: string[]) => Yup.object({
   description: Yup.string().trim().min(2, 'Informe uma descrição com pelo menos 2 caracteres.').required('A descrição é obrigatória.'),
   amountDigits: Yup.string().test('amount', 'Informe um valor maior que zero.', (value) => parseAmountToCents(value ?? '') > 0),
-  category: Yup.string().required('Escolha uma categoria.'),
+  // A categoria pode ter sido renomeada ou excluída com o formulário aberto.
+  category: Yup.string()
+    .required('Escolha uma categoria.')
+    .test('exists', 'Escolha uma categoria.', (value, context) => (context.parent.type === 'income' ? income : expense).includes(value ?? '')),
 });
 
 type NewTransactionScreenProps = {
@@ -35,6 +39,8 @@ type NewTransactionScreenProps = {
 
 export default function NewTransactionScreen({ onSave }: NewTransactionScreenProps) {
   const connection = useConnection();
+  const { expense, income } = useCategories();
+  const schema = useMemo(() => buildSchema(expense, income), [expense, income]);
   const [locating, setLocating] = useState(false);
 
   const handleDeviceError = (title: string, error: unknown) => {
@@ -121,7 +127,7 @@ export default function NewTransactionScreen({ onSave }: NewTransactionScreenPro
                 <View>
                   <Text style={styles.label}>Categoria (obrigatória)</Text>
                   <View accessibilityRole="radiogroup" style={styles.wrap}>
-                    {categoriesFor(values.type).map((category) => (
+                    {(values.type === 'income' ? income : expense).map((category) => (
                       <Chip key={category} label={category} onPress={() => { setFieldValue('category', category); setFieldTouched('category', true, false); }} selected={values.category === category} />
                     ))}
                   </View>

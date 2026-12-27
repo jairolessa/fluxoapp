@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen, { screenStyles as page } from '../../components/Screen';
-import { categoriesFor, Transaction } from '../../domain/finance';
+import { Transaction } from '../../domain/finance';
+import { useCategories } from '../../hooks/useCategories';
 import { colors, interactions, minTouchTarget, radii, spacing } from '../../theme/tokens';
 import { noticeStore } from '../../services/noticeStore';
 
@@ -19,6 +20,7 @@ export default function TransactionCategoryScreen({ transaction, ready, onBack, 
   const [focusedCategory, setFocusedCategory] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const { expense, income } = useCategories();
   const unchanged = !selected || selected === transaction?.category;
 
   const handleSave = async () => {
@@ -53,7 +55,7 @@ export default function TransactionCategoryScreen({ transaction, ready, onBack, 
         <View style={[page.card, page.stack]}>
           <Text style={styles.intro}>Escolha uma categoria para “{transaction.description}”.</Text>
           <View style={styles.options}>
-            {categoriesFor(transaction.type).map((category) => {
+            {(transaction.type === 'income' ? income : expense).map((category) => {
               const checked = selected === category;
               return (
                 <Pressable

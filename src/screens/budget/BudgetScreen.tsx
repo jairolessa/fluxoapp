@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen, { screenStyles as shared } from '../../components/Screen';
 import { BUDGET_STATUS_LABEL, buildInsight, BudgetLimits, BudgetStatus, CategorySpending, formatCurrency, formatMonthYear, spendingByCategory, Transaction } from '../../domain/finance';
+import { useCategories } from '../../hooks/useCategories';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 
 const BAR_COLOR: Record<BudgetStatus, string> = {
@@ -25,6 +26,18 @@ function CategoryRow({ item }: { item: CategorySpending }) {
   const spent = formatCurrency(item.spentInCents);
   const limit = formatCurrency(item.limitInCents);
 
+  if (item.limitInCents <= 0) {
+    return (
+      <View accessible accessibilityLabel={`${item.category}: ${spent} gastos, sem limite definido`} style={styles.row}>
+        <View style={styles.rowTop}>
+          <Text style={styles.category}>{item.category}</Text>
+          <Text style={styles.amounts}>{spent}</Text>
+        </View>
+        <Text style={styles.status}>Sem limite</Text>
+      </View>
+    );
+  }
+
   return (
     <View accessible accessibilityLabel={`${item.category}: ${spent} de ${limit}, ${percent}% do limite. ${BUDGET_STATUS_LABEL[item.status]}`} style={styles.row}>
       <View style={styles.rowTop}>
@@ -40,11 +53,12 @@ function CategoryRow({ item }: { item: CategorySpending }) {
 }
 
 export default function BudgetScreen({ transactions, limits, configured, onBack, onEdit }: BudgetScreenProps) {
+  const { expense } = useCategories();
   const { spending, insight, month } = useMemo(() => {
     const now = Date.now();
-    const byCategory = spendingByCategory(transactions, now, limits);
+    const byCategory = spendingByCategory(transactions, now, limits, expense);
     return { spending: byCategory, insight: buildInsight(byCategory), month: formatMonthYear(now) };
-  }, [transactions, limits]);
+  }, [transactions, limits, expense]);
 
   return (
     <Screen onBack={onBack} title="Orçamento">
