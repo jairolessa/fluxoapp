@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { colors, typography } from '../../src/theme/tokens';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -26,7 +26,12 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.mutedOnDark,
         tabBarLabelStyle: { fontSize: typography.size.caption, fontWeight: typography.weight.medium },
-        tabBarStyle: { backgroundColor: colors.rowSurface, borderTopColor: colors.track },
+        tabBarStyle: {
+          backgroundColor: colors.rowSurface,
+          borderTopColor: colors.track,
+          // A altura padrão corta os rótulos no navegador.
+          ...(Platform.OS === 'web' ? { height: 62, paddingBottom: 6 } : null),
+        },
       }}
     >
       {TABS.map((tab) => (
