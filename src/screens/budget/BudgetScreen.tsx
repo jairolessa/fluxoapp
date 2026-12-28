@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import Screen, { screenStyles as shared } from '../../components/Screen';
 import { BUDGET_STATUS_LABEL, buildInsight, BudgetLimits, BudgetStatus, CategorySpending, formatCurrency, formatMonthYear, spendingByCategory, Transaction } from '../../domain/finance';
 import { useCategories } from '../../hooks/useCategories';
+import type { Category } from '../../services/categoryStore';
+import { CategoryActions, CategoryEditor, EditLink, NewCategoryForm } from './categoryControls';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 
 const BAR_COLOR: Record<BudgetStatus, string> = {
@@ -16,49 +18,56 @@ type BudgetScreenProps = {
   transactions: Transaction[];
   limits: BudgetLimits;
   configured: boolean;
+  categoryActions: CategoryActions;
+  onRetryCategories: () => void;
   onBack?: () => void;
   onEdit: () => void;
 };
 
-function CategoryRow({ item }: { item: CategorySpending }) {
-  const ratio = item.limitInCents > 0 ? item.spentInCents / item.limitInCents : 0;
-  const percent = Math.round(ratio * 100);
+function SpendingRow({ item, edit }: { item: CategorySpending; edit: ReactNode }) {
+  const hasLimit = item.limitInCents > 0;
+  const percent = hasLimit ? Math.round((item.spentInCents / item.limitInCents) * 100) : 0;
   const spent = formatCurrency(item.spentInCents);
-  const limit = formatCurrency(item.limitInCents);
-
-  if (item.limitInCents <= 0) {
-    return (
-      <View accessible accessibilityLabel={`${item.category}: ${spent} gastos, sem limite definido`} style={styles.row}>
-        <View style={styles.rowTop}>
-          <Text style={styles.category}>{item.category}</Text>
-          <Text style={styles.amounts}>{spent}</Text>
-        </View>
-        <Text style={styles.status}>Sem limite</Text>
-      </View>
-    );
-  }
+  const amounts = hasLimit ? `${spent} / ${formatCurrency(item.limitInCents)}` : spent;
+  const status = hasLimit ? `${percent}% · ${BUDGET_STATUS_LABEL[item.status]}` : 'Sem limite';
 
   return (
-    <View accessible accessibilityLabel={`${item.category}: ${spent} de ${limit}, ${percent}% do limite. ${BUDGET_STATUS_LABEL[item.status]}`} style={styles.row}>
-      <View style={styles.rowTop}>
-        <Text style={styles.category}>{item.category}</Text>
-        <Text style={styles.amounts}>{spent} / {limit}</Text>
+    <View style={styles.row}>
+      <View accessible accessibilityLabel={`${item.category}: ${amounts}. ${status}`}>
+        <View style={styles.rowTop}>
+          <Text style={styles.category}>{item.category}</Text>
+          <Text style={styles.amounts}>{amounts}</Text>
+        </View>
+        {hasLimit ? (
+          <View style={styles.track}>
+            <View style={[styles.fill, { backgroundColor: BAR_COLOR[item.status], width: `${Math.min(percent, 100)}%` }]} />
+          </View>
+        ) : null}
       </View>
-      <View style={styles.track}>
-        <View style={[styles.fill, { backgroundColor: BAR_COLOR[item.status], width: `${Math.min(percent, 100)}%` }]} />
+      <View style={styles.rowBottom}>
+        <Text style={styles.status}>{status}</Text>
+        {edit}
       </View>
-      <Text style={styles.status}>{percent}% · {BUDGET_STATUS_LABEL[item.status]}</Text>
     </View>
   );
 }
 
-export default function BudgetScreen({ transactions, limits, configured, onBack, onEdit }: BudgetScreenProps) {
-  const { expense } = useCategories();
+export default function BudgetScreen({ transactions, limits, configured, categoryActions, onRetryCategories, onBack, onEdit }: BudgetScreenProps) {
+  const { items, expense, maxPerType, ready, loadError } = useCategories();
+  const [editingId, setEditingId] = useState<string | null>(null);
   const { spending, insight, month } = useMemo(() => {
     const now = Date.now();
     const byCategory = spendingByCategory(transactions, now, limits, expense);
     return { spending: byCategory, insight: buildInsight(byCategory), month: formatMonthYear(now) };
   }, [transactions, limits, expense]);
+
+  const canManage = ready && !loadError;
+  const incomeCategories = items.filter((item) => item.type === 'income');
+  const editLink = (category: Category | undefined) =>
+    canManage && category && !category.fixed ? <EditLink name={category.name} onPress={() => setEditingId(category.id)} /> : null;
+  const editor = (category: Category) => (
+    <CategoryEditor actions={categoryActions} category={category} key={category.id} onClose={() => setEditingId(null)} />
+  );
 
   return (
     <Screen onBack={onBack} title="Orçamento">
@@ -68,9 +77,40 @@ export default function BudgetScreen({ transactions, limits, configured, onBack,
       <View style={styles.insight}>
         <Text style={styles.insightText}>{insight}</Text>
       </View>
-      {spending.map((item) => (
-        <CategoryRow item={item} key={item.category} />
-      ))}
+
+      {loadError ? (
+        <PrimaryButton label="Recarregar categorias" onPress={onRetryCategories} style={styles.editButton} variant="secondary" />
+      ) : null}
+
+      {spending.map((item) => {
+        const category = items.find((entry) => entry.type === 'expense' && entry.name === item.category);
+        return category && category.id === editingId ? (
+          <View key={item.category} style={styles.row}>{editor(category)}</View>
+        ) : (
+          <SpendingRow edit={editLink(category)} item={item} key={item.category} />
+        );
+      })}
+
+      {canManage ? (
+        <>
+          <NewCategoryForm actions={categoryActions} count={expense.length} max={maxPerType} type="expense" />
+
+          <Text accessibilityRole="header" style={shared.sectionTitle}>Categorias de receita</Text>
+          {incomeCategories.map((category) => (
+            <View key={category.id} style={styles.row}>
+              {category.id === editingId ? (
+                editor(category)
+              ) : (
+                <View style={styles.rowBottom}>
+                  <Text style={styles.category}>{category.name}</Text>
+                  {editLink(category)}
+                </View>
+              )}
+            </View>
+          ))}
+          <NewCategoryForm actions={categoryActions} count={incomeCategories.length} max={maxPerType} type="income" />
+        </>
+      ) : null}
     </Screen>
   );
 }
@@ -86,5 +126,6 @@ const styles = StyleSheet.create({
   amounts: { color: colors.mutedOnDark, fontSize: typography.size.caption },
   track: { backgroundColor: colors.track, borderRadius: radii.pill, height: 8, marginTop: spacing.sm, overflow: 'hidden' },
   fill: { borderRadius: radii.pill, height: 8 },
-  status: { color: colors.mutedOnDark, fontSize: typography.size.caption, marginTop: spacing.sm },
+  status: { color: colors.mutedOnDark, fontSize: typography.size.caption },
+  rowBottom: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
 });

@@ -43,7 +43,6 @@ function RootNavigator() {
       <Stack.Screen name="personalize-name" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="orcamento-editar" />
-      <Stack.Screen name="categorias" />
       <Stack.Screen name="termos" />
       <Stack.Screen name="excluir-conta" />
       <Stack.Screen name="transaction/[id]" />
